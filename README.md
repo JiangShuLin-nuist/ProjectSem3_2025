@@ -34,6 +34,7 @@ data/                     raw, processed and provenance files
 figures/                  15 report-ready figures (+ hardware photos)
 models/                   trained model artefacts
 outputs/                  metrics, predictions, Excel workbook
+presentation/             video deck, speaker script and build script
 ```
 
 ## Setup
@@ -62,6 +63,16 @@ python tools/make_data_flow.py      # figure 15 (data flow)
 `python run_all.py --real` runs the same sequence without generating the
 synthetic dataset. `python -m src.sensor_logger --simulate --loop` exercises
 the logger path on a machine without GPIO hardware.
+
+## Presentation
+
+```bash
+python presentation/build_slides.py
+```
+
+This writes `presentation/ProjectSem3_2025_presentation.pptx` (14 slides, 16:9).
+The spoken script is in `presentation/speaker_script.md` and is also embedded
+in the speaker notes of every slide.
 
 ## Data
 

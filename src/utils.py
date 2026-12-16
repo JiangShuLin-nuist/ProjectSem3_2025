@@ -1,4 +1,4 @@
-﻿"""Shared helpers: plotting style, metrics and reusable figures."""
+"""Shared helpers: plotting style, metrics and reusable figures."""
 from __future__ import annotations
 
 import json
@@ -125,7 +125,7 @@ def plot_time_series(df: pd.DataFrame, path: Path | None = None) -> Path:
     for ax, column in zip(axes, cfg.VALUE_COLS):
         ax.plot(df.index, df[f"{column}_smooth"], color=COLORS[column], lw=1.6)
         ax.set_ylabel(LABELS[column])
-    axes[0].set_title("Sensor trends over the experiment (no watering)")
+    axes[0].set_title("Sensor trends over the analysis period")
     axes[-1].set_xlabel("Time")
     _format_time_axis(axes[-1])
     fig.autofmt_xdate()
