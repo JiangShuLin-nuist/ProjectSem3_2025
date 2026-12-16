@@ -2,7 +2,7 @@
 
     python presentation/build_slides.py
 
-Output: presentation/ProjectSem3_2025_presentation.pptx
+Output: presentation/ProjectSem3_2025_presentation_final.pptx
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
 HW = FIG / "hardware"
-OUT = ROOT / "presentation" / "ProjectSem3_2025_presentation.pptx"
+OUT = ROOT / "presentation" / "ProjectSem3_2025_presentation_final.pptx"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 INK = RGBColor(0x1F, 0x1F, 0x1F)
@@ -32,7 +32,7 @@ SALMON = RGBColor(0xF3, 0xB4, 0xA5)
 CARD = RGBColor(0xF5, 0xF2, 0xEC)
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
 EDGE = RGBColor(0x2B, 0x2B, 0x2B)
-N = 14
+N = 15
 
 SCRIPTS = [
     # 1 title
@@ -56,10 +56,13 @@ SCRIPTS = [
     "On this module DO is active-low: wet gives zero and dry gives one, which the logger records as one "
     "hundred and zero percent. The analog output AO is not used because there is no ADC. The full logger "
     "also supports DHT22 and an MCP3008, but this demo uses the digital path.",
-    # 5 evidence
-    "These four photographs show the final working setup. The probe is inside the potted plant. The "
-    "close-up shows the three wires to the GPIO header. The terminal output flips from zero when dry "
-    "to one hundred when wet, so the digital sensor is working end to end.",
+    # 5 setup photos
+    "These four photographs show the final hardware setup: the Raspberry Pi 5 with the FC-28 board, "
+    "the probe in the potted plant, the wiring close-up, and the terminal session.",
+    # 6 dry and wet states
+    "The two states are shown separately here. With the probe resting on a dry tissue, the logger "
+    "prints a soil moisture value of 0.0. With the probe in the potted plant, the same command prints "
+    "100.0. The same GPIO17 input therefore flips between the two levels, confirming the threshold and wiring.",
     # 6 data
     "The modelling data comes from the public COSMOS-UK dataset. I use the Alice Holt site, ALIC1, at "
     "its native 30-minute resolution, from 1 May to 1 July 2025. That gives two thousand nine hundred "
@@ -485,12 +488,12 @@ def hardware_slide(presentation: Presentation):
 
 
 def evidence_slide(presentation: Presentation):
-    slide = add_slide(presentation, "Hardware validation: dry / wet state flips correctly")
+    slide = add_slide(presentation, "Hardware setup: Raspberry Pi 5, probe and wiring")
     photos = [
         (HW / "01_raspberry_pi_setup.jpg", "Raspberry Pi 5 with the FC-28 board"),
         (HW / "02_probe_in_potted_plant.jpg", "Probe inserted in the potted plant"),
         (HW / "03_wiring_closeup.jpg", "Wiring close-up: VCC / GND / DO"),
-        (HW / "04_terminal_dry_wet.jpg", "Terminal: dry 0.0 → wet 100.0"),
+        (HW / "04_terminal_dry_wet.jpg", "Terminal session: dry 0.0 and wet 100.0"),
     ]
     fills = [GREEN_SOFT, BLUE_SOFT, YELLOW, PURPLE]
     for index, (path, caption) in enumerate(photos):
@@ -508,6 +511,28 @@ def evidence_slide(presentation: Presentation):
         add_caption(slide, x + 0.15, y + 2.08, 5.75, caption, 10.2)
     add_band(slide, 0.5, 6.55, 12.3, 0.38,
              "Loop verified: probe in soil → DO level → GPIO17 → sensor_logger.py --digital-soil", CARD, 11)
+    return slide
+
+
+def states_slide(presentation: Presentation):
+    slide = add_slide(presentation, "Digital sensor states: dry 0.0 and wet 100.0")
+    states = [
+        (HW / "05_dry_state.png", "DRY state: probe on tissue  →  soil_moisture_pct 0.0", GREEN_SOFT),
+        (HW / "06_wet_state.png", "WET state: probe in potted plant  →  soil_moisture_pct 100.0", BLUE_SOFT),
+    ]
+    for index, (path, caption, colour) in enumerate(states):
+        x = 0.5 + index * 6.25
+        card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(1.3),
+                                      Inches(6.05), Inches(4.6))
+        card.fill.solid()
+        card.fill.fore_color.rgb = colour
+        card.line.color.rgb = EDGE
+        card.line.width = Pt(0.9)
+        card.shadow.inherit = False
+        add_image_fit(slide, path, x + 0.25, 1.48, 5.55, 3.55)
+        add_caption(slide, x + 0.2, 5.12, 5.65, caption, 10.8)
+    add_band(slide, 0.5, 6.15, 12.3, 0.55,
+             "The same probe and the same GPIO17 input: dry = 0.0  ·  wet = 100.0", LAV, 12)
     return slide
 
 
@@ -704,7 +729,7 @@ def conclusion_slide(presentation: Presentation):
         ("Reproducibility:", "15 figures, data, models, Sprint workbook, report and video."),
     ], size=16, space_after=17)
     add_band(slide, 0.55, 5.45, 7.0, 0.62,
-             "11 functional commits  ·  15 figures  ·  4 hardware photos  ·  1 Sprint workbook",
+             "11 functional commits  ·  15 figures  ·  6 hardware images  ·  1 Sprint workbook",
              GREEN_SOFT, 11.5)
     card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(8.0), Inches(1.4),
                                   Inches(4.85), Inches(4.5))
@@ -767,6 +792,7 @@ def build() -> Path:
         agile_slide,
         hardware_slide,
         evidence_slide,
+        states_slide,
         data_slide,
         flow_slide,
         preprocessing_slide,

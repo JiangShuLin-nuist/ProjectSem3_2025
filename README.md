@@ -70,7 +70,7 @@ the logger path on a machine without GPIO hardware.
 python presentation/build_slides.py
 ```
 
-This writes `presentation/ProjectSem3_2025_presentation.pptx` (14 slides, 16:9).
+This writes `presentation/ProjectSem3_2025_presentation_final.pptx` (15 slides, 16:9).
 The spoken script is in `presentation/speaker_script.md` and is also embedded
 in the speaker notes of every slide.
 
@@ -126,6 +126,8 @@ The `figures/hardware/` folder contains the photographs taken during testing:
 | `02_probe_in_potted_plant.jpg` | FC-28 probe inserted in the potted plant |
 | `03_wiring_closeup.jpg` | Close-up of the VCC/GND/DO wiring to the GPIO header |
 | `04_terminal_dry_wet.jpg` | `--digital-soil` output showing 0.0 (dry) and 100.0 (wet) |
+| `05_dry_state.png` | Dry state: probe on tissue + terminal line `soil_moisture_pct: 0.0` |
+| `06_wet_state.png` | Wet state: probe in potted plant + terminal line `soil_moisture_pct: 100.0` |
 
 ## Note on the report
 
