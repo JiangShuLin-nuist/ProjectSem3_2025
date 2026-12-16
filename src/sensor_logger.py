@@ -67,7 +67,7 @@ class PiSensors:
         if temperature is None or humidity is None:
             raise RuntimeError("DHT22 returned no data after 5 attempts")
 
-        raw = self._chan.value                # 0..65535 on MCP3008
+        raw = self._chan.value >> 6           # MCP3008 is 16-bit; calibration is 10-bit
         soil = soil_percent(raw)
         return {
             cfg.COL_TEMP: round(float(temperature), 2),
