@@ -17,6 +17,7 @@ have measured every minute of effort.  The Method sheet states this openly.
 """
 from __future__ import annotations
 
+from datetime import date, timedelta
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -25,6 +26,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 OUT = Path(__file__).resolve().parent.parent / "outputs" / "Sprint_Burndown.xlsx"
+SPRINT_START = date(2026, 12, 1)
 SPRINT_DAYS = 14
 
 # id, user story, acceptance criteria, priority, estimate_h, day_completed, status
@@ -105,7 +107,7 @@ def build() -> Path:
     plan = workbook.active
     plan.title = "Sprint Plan"
     plan.append(["Raspberry Pi Plant Moisture Sensor Prediction - Sprint 1"])
-    plan.append(["Sprint: 14 working days (Day 1 to Day 14), single two-week sprint"])
+    plan.append(["Sprint: 01 Dec 2026 -> 14 Dec 2026 (14 days, single two-week sprint)"])
     plan.append(["Sprint goal: 30-minute humidity forecasting pipeline, 12-hour forecast, report and video"])
     plan.append(["Note: ACTUAL hours use the estimate-based burndown explained on the Method sheet."])
     plan.append([])
@@ -139,15 +141,16 @@ def build() -> Path:
 
     # -------------------------------------------------------------- burndown
     burn = workbook.create_sheet("Burndown")
-    burn.append(["Sprint day", "Estimated remaining (h)", "Actual remaining (h)"])
-    style_header(burn, 1, 3)
+    burn.append(["Sprint day", "Date", "Estimated remaining (h)", "Actual remaining (h)"])
+    style_header(burn, 1, 4)
     for day in range(1, SPRINT_DAYS + 1):
         burn.append([
             day,
+            (SPRINT_START + timedelta(days=day - 1)).strftime("%Y-%m-%d"),
             round(total_hours * (1 - (day - 1) / (SPRINT_DAYS - 1)), 2),
             actual_remaining(day),
         ])
-    for row in burn.iter_rows(min_row=2, max_row=burn.max_row, max_col=3):
+    for row in burn.iter_rows(min_row=2, max_row=burn.max_row, max_col=4):
         for cell in row:
             cell.border = BORDER
             cell.alignment = Alignment(horizontal="center")
@@ -156,10 +159,10 @@ def build() -> Path:
     chart.title = "Sprint 1 Burndown - estimated (ideal) vs actual (estimate-based) hours"
     chart.style = 12
     chart.y_axis.title = "Remaining work (hours)"
-    chart.x_axis.title = "Sprint day"
+    chart.x_axis.title = "Date"
     chart.height, chart.width = 9, 18
-    data = Reference(burn, min_col=2, max_col=3, min_row=1, max_row=burn.max_row)
-    categories = Reference(burn, min_col=1, min_row=2, max_row=burn.max_row)
+    data = Reference(burn, min_col=3, max_col=4, min_row=1, max_row=burn.max_row)
+    categories = Reference(burn, min_col=2, min_row=2, max_row=burn.max_row)
     chart.add_data(data, titles_from_data=True)
     chart.set_categories(categories)
     for series in chart.series:
@@ -171,19 +174,20 @@ def build() -> Path:
 
     # ------------------------------------------------------------ daily scrum
     scrum = workbook.create_sheet("Daily Scrum")
-    scrum.append(["Sprint day", "Focus", "Backlog items completed today", "Story IDs", "Blocker / note"])
-    style_header(scrum, 1, 5)
+    scrum.append(["Sprint day", "Date", "Focus", "Backlog items completed today", "Story IDs", "Blocker / note"])
+    style_header(scrum, 1, 6)
     for day in range(1, SPRINT_DAYS + 1):
         done = [task for task in TASKS if task[5] == day]
         focus, note = DAY_NOTES.get(day, ("", ""))
         scrum.append([
             day,
+            (SPRINT_START + timedelta(days=day - 1)).strftime("%Y-%m-%d"),
             focus,
             "; ".join(task[1] for task in done),
             ", ".join(task[0] for task in done),
             note,
         ])
-    for row in scrum.iter_rows(min_row=2, max_row=scrum.max_row, max_col=5):
+    for row in scrum.iter_rows(min_row=2, max_row=scrum.max_row, max_col=6):
         for cell in row:
             cell.border = BORDER
             cell.alignment = Alignment(wrap_text=True, vertical="top")
