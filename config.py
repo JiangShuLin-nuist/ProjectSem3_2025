@@ -1,4 +1,4 @@
-﻿"""Central configuration for the Raspberry Pi plant moisture / humidity project.
+"""Central configuration for the Raspberry Pi plant moisture / humidity project.
 
 Every script imports its paths and modelling constants from here, so the whole
 pipeline can be re-pointed at a new dataset by editing a single file.
@@ -35,6 +35,10 @@ ADC_CLK, ADC_MISO, ADC_MOSI, ADC_CS = 11, 9, 10, 8   # SPI pins (BCM)
 SAMPLE_INTERVAL_MIN = 30    # assignment requires a sample every 30 minutes
 SOIL_DRY_RAW = 520          # ADC value in dry air  -> calibrate per probe
 SOIL_WET_RAW = 260          # ADC value in a glass of water -> calibrate
+
+# FC-28 digital output (DO) fallback: no ADC / DHT22 required
+SOIL_DIGITAL_PIN = 17       # FC-28 DO (GPIO17 / physical pin 11)
+SOIL_DIGITAL_WET_LEVEL = 1  # DO level observed when the probe is wet (0 or 1)
 
 # Column names written by the logger and used by every later stage
 COL_TIME = "timestamp"

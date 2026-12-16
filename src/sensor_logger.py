@@ -111,6 +111,33 @@ class SimulatedSensors:
         pass
 
 
+class DigitalSoilSensors:
+    """FC-28 digital output (DO) only: records wet/dry as 100 / 0 percent.
+
+    Temperature and humidity are left empty because this minimal setup has no
+    DHT22.  Use it when only the soil comparator board is available.
+    """
+
+    def __init__(self, pin: int = cfg.SOIL_DIGITAL_PIN,
+                 wet_level: int = cfg.SOIL_DIGITAL_WET_LEVEL) -> None:
+        from gpiozero import Button
+
+        self._sensor = Button(pin, pull_up=False)
+        self._wet_level = wet_level
+
+    def read(self) -> dict:
+        level = 1 if self._sensor.is_pressed else 0
+        soil = 100.0 if level == self._wet_level else 0.0
+        return {
+            cfg.COL_TEMP: "",
+            cfg.COL_HUM: "",
+            cfg.COL_SOIL: soil,
+        }
+
+    def close(self) -> None:
+        self._sensor.close()
+
+
 # --------------------------------------------------------------------------- #
 # CSV persistence (append-safe, survives a power cut)
 # --------------------------------------------------------------------------- #
@@ -147,9 +174,16 @@ def main() -> None:
     parser.add_argument("--loop", action="store_true", help="keep sampling forever")
     parser.add_argument("--once", action="store_true", help="take a single sample")
     parser.add_argument("--simulate", action="store_true", help="no hardware attached")
+    parser.add_argument("--digital-soil", action="store_true",
+                        help="read only the FC-28 DO level on GPIO17 (no DHT22/MCP3008)")
     args = parser.parse_args()
 
-    sensors = SimulatedSensors() if args.simulate else PiSensors()
+    if args.simulate:
+        sensors = SimulatedSensors()
+    elif args.digital_soil:
+        sensors = DigitalSoilSensors()
+    else:
+        sensors = PiSensors()
     try:
         while True:
             take_reading(sensors, args.out)
