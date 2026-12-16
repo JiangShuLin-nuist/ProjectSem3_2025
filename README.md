@@ -1,4 +1,4 @@
-﻿# Plant Moisture and Humidity Forecasting (ProjectSem3_2025)
+# Plant Moisture and Humidity Forecasting (ProjectSem3_2025)
 
 A Raspberry Pi plant-monitoring project with a complete machine-learning
 pipeline: 30-minute sensor data, denoising and min-max normalisation,
@@ -16,7 +16,7 @@ and the public dataset can be swapped without touching the models.
 config.py                 paths, sensor pins, model constants
 run_all.py                one-command pipeline
 src/
-  sensor_logger.py        DHT22 + MCP3008 soil probe -> CSV (runs on the Pi)
+  sensor_logger.py        DHT22 + MCP3008 logger, or FC-28 DO fallback (runs on the Pi)
   fetch_cosmos.py         COSMOS-UK API download and schema conversion
   simulate_data.py        7-day synthetic dataset for offline tests
   preprocess.py           cleaning, 30-min grid, denoise, min-max scaling
@@ -28,8 +28,9 @@ src/
   predict_realtime.py     on-device 12-hour forecast from the latest window
   utils.py                plotting and metric helpers
 tools/make_burndown.py    Sprint workbook (backlog, stories, burndown chart)
+tools/make_diagrams.py    wiring diagram and standalone burndown figure
 data/                     raw, processed and provenance files
-figures/                  12 report-ready figures
+figures/                  14 report-ready figures
 models/                   trained model artefacts
 outputs/                  metrics, predictions, Excel workbook
 ```
@@ -53,6 +54,7 @@ python -m src.model_lstm --export-tflite
 python -m src.evaluate
 python -m src.predict_realtime
 python tools/make_burndown.py
+python tools/make_diagrams.py       # figures 13 (wiring) and 14 (burndown)
 ```
 
 `python run_all.py --real` runs the same sequence without generating the
@@ -89,10 +91,17 @@ level and the daily cycle, which the lag features capture directly. Figures
 
 ## Hardware
 
-The logger targets a Raspberry Pi with a DHT22 (air temperature/humidity) and
-a capacitive soil probe read through an MCP3008 ADC. Wiring and calibration
-notes are in the `sensor_logger.py` docstring. If no hardware is available,
-`--simulate` writes a realistic synthetic stream.
+Two wiring options are supported:
+
+- **Full logger** (`python -m src.sensor_logger`): DHT22 on GPIO4 plus a
+  capacitive/FC-28 probe on MCP3008 channel 0 (SPI pins in `config.py`).
+- **FC-28 digital fallback** (`python -m src.sensor_logger --digital-soil`):
+  FC-28 VCC -> 3.3 V, GND -> GND, DO -> GPIO17; no ADC or DHT22 is needed.
+  The logger records wet/dry as 100/0 percent and leaves temperature and
+  humidity empty. `figures/13_wiring_diagram.png` shows this setup.
+
+`--simulate` writes a realistic synthetic stream for machines without GPIO
+hardware.
 
 ## Note on the report
 
