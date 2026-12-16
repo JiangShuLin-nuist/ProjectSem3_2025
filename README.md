@@ -103,6 +103,17 @@ Two wiring options are supported:
 `--simulate` writes a realistic synthetic stream for machines without GPIO
 hardware.
 
+### Hardware evidence
+
+The `figures/hardware/` folder contains the photographs taken during testing:
+
+| Image | What it shows |
+|---|---|
+| `01_raspberry_pi_setup.jpg` | Raspberry Pi 5 with the FC-28 comparator board connected |
+| `02_probe_in_potted_plant.jpg` | FC-28 probe inserted in the potted plant |
+| `03_wiring_closeup.jpg` | Close-up of the VCC/GND/DO wiring to the GPIO header |
+| `04_terminal_dry_wet.jpg` | `--digital-soil` output showing 0.0 (dry) and 100.0 (wet) |
+
 ## Note on the report
 
 This repository contains code, data, figures, metrics and the Sprint
