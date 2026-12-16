@@ -1,12 +1,13 @@
 """Generate report figures that are not produced by the modelling pipeline:
-a wiring diagram, a sprint burndown chart and a system data-flow diagram.
+a wiring diagram and a sprint burndown chart.
 
     python tools/make_diagrams.py
 
 Writes:
     figures/13_wiring_diagram.png
     figures/14_burndown.png
-    figures/15_data_flow.png
+
+The system data-flow diagram is generated separately by tools/make_data_flow.py.
 """
 from __future__ import annotations
 
@@ -17,9 +18,8 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.patheffects as pe  # noqa: E402
 import matplotlib.pyplot as plt  # noqa: E402
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle  # noqa: E402
+from matplotlib.patches import FancyBboxPatch, Rectangle  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -173,97 +173,6 @@ def _arrow(ax, start, end, color="#455a64"):
                                  linewidth=1.6, color=color, shrinkA=0, shrinkB=0, zorder=4))
 
 
-def data_flow_diagram() -> Path:
-    fig, ax = plt.subplots(figsize=(15.6, 8.5))
-    ax.set_xlim(0, 15.6)
-    ax.set_ylim(0, 8.5)
-    ax.axis("off")
-
-    ax.text(7.8, 8.28, "System data flow: hardware validation path and modelling pipeline",
-            ha="center", va="center", fontsize=15, fontweight="bold", color="#263238")
-
-    # ------------------------------------------------------ hardware lane
-    ax.add_patch(FancyBboxPatch((0.35, 6.55), 14.9, 1.45,
-                                boxstyle="round,pad=0.03,rounding_size=0.12",
-                                facecolor="#f1f8e9", edgecolor="#7cb342", linewidth=1.4,
-                                linestyle="--", zorder=1))
-    ax.text(0.55, 7.82, "Raspberry Pi hardware validation path (not used to train the final models)",
-            ha="left", va="center", fontsize=9.2, color="#33691e")
-    _flow_box(ax, 0.6, 6.72, 2.55, 0.85, "FC-28 soil probe", "DO on GPIO17\nwet = 0, dry = 1",
-              fc="#e8f5e9", ec="#2e7d32")
-    _flow_box(ax, 3.6, 6.72, 2.95, 0.85, "Raspberry Pi 5", "sensor_logger.py\n--digital-soil",
-              fc="#e8f5e9", ec="#2e7d32")
-    _flow_box(ax, 7.0, 6.72, 2.85, 0.85, "pi_collected.csv", "dry 0 / wet 100\nhardware evidence only",
-              fc="#e8f5e9", ec="#2e7d32")
-    _arrow(ax, (3.17, 7.145), (3.58, 7.145), "#2e7d32")
-    _arrow(ax, (6.57, 7.145), (6.98, 7.145), "#2e7d32")
-    ax.text(10.25, 7.14, "No temperature or humidity values come\nfrom this path; the four photographs are\nstored in figures/hardware/.",
-            ha="left", va="center", fontsize=8.2, color="#33691e")
-
-    # --------------------------------------------------------- data lane
-    _flow_box(ax, 0.6, 4.85, 2.55, 1.0, "COSMOS-UK API",
-              "Alice Holt (ALIC1)\n2025-05-01 to 07-01\n30-minute records")
-    _flow_box(ax, 3.55, 4.85, 2.7, 1.0, "fetch_cosmos.py", "ta, rh, tdt1_vwc\nschema + provenance")
-    _flow_box(ax, 6.65, 4.85, 2.4, 1.0, "soil_moisture_raw.csv", "2,929 rows\n3 channels")
-    _flow_box(ax, 9.45, 4.85, 2.6, 1.0, "preprocess.py",
-              "30-min grid\nmedian + moving average\nmin-max scaling")
-    _flow_box(ax, 12.45, 4.85, 2.75, 1.0, "processed data",
-              "soil_moisture_processed.csv\nmodels/scaler_params.json")
-    _arrow(ax, (3.17, 5.35), (3.53, 5.35))
-    _arrow(ax, (6.27, 5.35), (6.63, 5.35))
-    _arrow(ax, (9.07, 5.35), (9.43, 5.35))
-    _arrow(ax, (12.07, 5.35), (12.43, 5.35))
-
-    _flow_box(ax, 12.45, 3.45, 2.75, 0.85, "Chronological split", "80% train / 20% test",
-              fc="#e8eaf6", ec="#3949ab")
-    _arrow(ax, (13.825, 4.85), (13.825, 4.32))
-
-    # bus from the split down to EDA / Ridge / LSTM
-    bus_color = "#5c6bc0"
-    ax.plot([13.825, 13.825], [3.45, 3.15], color=bus_color, linewidth=1.6, zorder=3)
-    ax.plot([1.75, 13.825], [3.15, 3.15], color=bus_color, linewidth=1.6, zorder=3)
-    for x in (1.75, 4.475, 7.425):
-        _arrow(ax, (x, 3.15), (x, 2.87), bus_color)
-
-    # ------------------------------------------------------- modelling lane
-    _flow_box(ax, 0.6, 1.95, 2.3, 0.9, "EDA", "statistics\nfigures 02-05",
-              fc="#e0f7fa", ec="#00838f")
-    _flow_box(ax, 3.15, 1.95, 2.65, 0.9, "Ridge regression",
-              "lag / rolling features\n24-step (12 h) forecast", fc="#fff3e0", ec="#ef6c00")
-    _flow_box(ax, 6.05, 1.95, 2.75, 0.9, "LSTM forecaster",
-              "48x3 window, 32 units\nearly stopping", fc="#f3e5f5", ec="#6a1b9a")
-    _flow_box(ax, 9.4, 1.95, 2.4, 0.9, "evaluate.py", "RMSE, MAE, MAPE, R2\nvs persistence",
-              fc="#eceff1", ec="#37474f")
-    _flow_box(ax, 12.45, 1.95, 2.75, 0.9, "outputs/", "metrics, predictions\nfigures 06-12",
-              fc="#e0f2f1", ec="#00695c")
-
-    # Ridge output runs above the LSTM box and drops into evaluate.py
-    halo = [pe.Stroke(linewidth=4.2, foreground="white"), pe.Normal()]
-    ax.plot([5.0, 5.0], [2.85, 3.02], color="#ef6c00", linewidth=1.6, zorder=4, path_effects=halo)
-    ax.plot([5.0, 9.4], [3.02, 3.02], color="#ef6c00", linewidth=1.6, zorder=4, path_effects=halo)
-    _arrow(ax, (9.4, 3.02), (9.4, 2.87), "#ef6c00")
-    _arrow(ax, (8.8, 2.4), (9.38, 2.4), "#6a1b9a")
-    _arrow(ax, (11.8, 2.4), (12.43, 2.4))
-
-    _flow_box(ax, 6.05, 0.7, 2.75, 0.8, "TFLite model",
-              "models/lstm_humidity.tflite", fc="#f3e5f5", ec="#6a1b9a")
-    _flow_box(ax, 9.4, 0.7, 2.4, 0.8, "predict_realtime.py", "last 48 samples\nnext 12 hours",
-              fc="#f3e5f5", ec="#6a1b9a")
-    _arrow(ax, (7.425, 1.95), (7.425, 1.52), "#6a1b9a")
-    _arrow(ax, (8.8, 1.1), (9.38, 1.1), "#6a1b9a")
-
-    ax.text(0.6, 1.0, "Target: humidity_pct\nInputs: temperature_c, humidity_pct, soil_moisture_pct\n"
-                      "Horizon: 24 steps x 30 min = 12 hours",
-            ha="left", va="center", fontsize=8.2, color="#37474f")
-
-    out = FIGURES / "15_data_flow.png"
-    fig.savefig(out, dpi=180, bbox_inches="tight", facecolor="white")
-    plt.close(fig)
-    print(f"[figure] {out}")
-    return out
-
-
 if __name__ == "__main__":
     wiring_diagram()
     burndown_chart()
-    data_flow_diagram()

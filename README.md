@@ -28,7 +28,8 @@ src/
   predict_realtime.py     on-device 12-hour forecast from the latest window
   utils.py                plotting and metric helpers
 tools/make_burndown.py    Sprint workbook (backlog, stories, burndown chart)
-tools/make_diagrams.py    wiring diagram, burndown and data-flow figures
+tools/make_diagrams.py    wiring diagram and standalone burndown figure
+tools/make_data_flow.py   system data-flow figure (report slide style)
 data/                     raw, processed and provenance files
 figures/                  15 report-ready figures (+ hardware photos)
 models/                   trained model artefacts
@@ -54,7 +55,8 @@ python -m src.model_lstm --export-tflite
 python -m src.evaluate
 python -m src.predict_realtime
 python tools/make_burndown.py
-python tools/make_diagrams.py       # figures 13 (wiring), 14 (burndown), 15 (data flow)
+python tools/make_diagrams.py       # figures 13 (wiring) and 14 (burndown)
+python tools/make_data_flow.py      # figure 15 (data flow)
 ```
 
 `python run_all.py --real` runs the same sequence without generating the
