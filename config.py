@@ -38,7 +38,7 @@ SOIL_WET_RAW = 260          # ADC value in a glass of water -> calibrate
 
 # FC-28 digital output (DO) fallback: no ADC / DHT22 required
 SOIL_DIGITAL_PIN = 17       # FC-28 DO (GPIO17 / physical pin 11)
-SOIL_DIGITAL_WET_LEVEL = 1  # DO level observed when the probe is wet (0 or 1)
+SOIL_DIGITAL_WET_LEVEL = 0  # this FC-28 module outputs LOW when the probe is wet
 
 # Column names written by the logger and used by every later stage
 COL_TIME = "timestamp"
