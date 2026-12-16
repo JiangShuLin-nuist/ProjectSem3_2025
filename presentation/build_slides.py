@@ -2,7 +2,7 @@
 
     python presentation/build_slides.py
 
-Output: presentation/ProjectSem3_2025_presentation_final.pptx
+Output: presentation/ProjectSem3_2025_presentation_final_v2.pptx
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from pptx.util import Inches, Pt
 ROOT = Path(__file__).resolve().parent.parent
 FIG = ROOT / "figures"
 HW = FIG / "hardware"
-OUT = ROOT / "presentation" / "ProjectSem3_2025_presentation_final.pptx"
+OUT = ROOT / "presentation" / "ProjectSem3_2025_presentation_final_v2.pptx"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 
 INK = RGBColor(0x1F, 0x1F, 0x1F)

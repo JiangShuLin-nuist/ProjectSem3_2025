@@ -1,6 +1,6 @@
 # Video speaker script — ProjectSem3_2025
 
-- Deck: `presentation/ProjectSem3_2025_presentation_final.pptx` (15 slides, 16:9)
+- Deck: `presentation/ProjectSem3_2025_presentation_final_v2.pptx` (15 slides, 16:9)
 - Target length: **about 9.5 minutes**, safely under the 10-minute limit.
 - Language: the course report and slides are in English; read the English text on camera.
 - The same English text is stored in the PowerPoint **speaker notes** for every slide.

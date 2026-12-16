@@ -70,7 +70,7 @@ the logger path on a machine without GPIO hardware.
 python presentation/build_slides.py
 ```
 
-This writes `presentation/ProjectSem3_2025_presentation_final.pptx` (15 slides, 16:9).
+This writes `presentation/ProjectSem3_2025_presentation_final_v2.pptx` (15 slides, 16:9).
 The spoken script is in `presentation/speaker_script.md` and is also embedded
 in the speaker notes of every slide.
 
