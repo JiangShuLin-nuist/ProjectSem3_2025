@@ -126,8 +126,8 @@ The `figures/hardware/` folder contains the photographs taken during testing:
 | `02_probe_in_potted_plant.jpg` | FC-28 probe inserted in the potted plant |
 | `03_wiring_closeup.jpg` | Close-up of the VCC/GND/DO wiring to the GPIO header |
 | `04_terminal_dry_wet.jpg` | `--digital-soil` output showing 0.0 (dry) and 100.0 (wet) |
-| `05_dry_state.png` | Dry state: probe on tissue + terminal line `soil_moisture_pct: 0.0` |
-| `06_wet_state.png` | Wet state: probe in potted plant + terminal line `soil_moisture_pct: 100.0` |
+| `05_dry_state.jpg` | Dry state photo: terminal line `soil_moisture_pct: 0.0` |
+| `06_wet_state.jpg` | Wet state photo: terminal line `soil_moisture_pct: 100.0` |
 
 ## Note on the report
 

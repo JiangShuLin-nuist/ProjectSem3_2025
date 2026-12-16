@@ -60,9 +60,9 @@ SCRIPTS = [
     "These four photographs show the final hardware setup: the Raspberry Pi 5 with the FC-28 board, "
     "the probe in the potted plant, the wiring close-up, and the terminal session.",
     # 6 dry and wet states
-    "The two states are shown separately here. With the probe resting on a dry tissue, the logger "
-    "prints a soil moisture value of 0.0. With the probe in the potted plant, the same command prints "
-    "100.0. The same GPIO17 input therefore flips between the two levels, confirming the threshold and wiring.",
+    "The two states are shown separately here. In the dry state, the logger prints a soil moisture "
+    "value of 0.0. In the wet state, the same command prints 100.0. The same GPIO17 input therefore "
+    "flips between the two levels, confirming the threshold and wiring.",
     # 6 data
     "The modelling data comes from the public COSMOS-UK dataset. I use the Alice Holt site, ALIC1, at "
     "its native 30-minute resolution, from 1 May to 1 July 2025. That gives two thousand nine hundred "
@@ -517,8 +517,8 @@ def evidence_slide(presentation: Presentation):
 def states_slide(presentation: Presentation):
     slide = add_slide(presentation, "Digital sensor states: dry 0.0 and wet 100.0")
     states = [
-        (HW / "05_dry_state.png", "DRY state: probe on tissue  →  soil_moisture_pct 0.0", GREEN_SOFT),
-        (HW / "06_wet_state.png", "WET state: probe in potted plant  →  soil_moisture_pct 100.0", BLUE_SOFT),
+        (HW / "05_dry_state.jpg", "DRY state: probe dry  →  soil_moisture_pct 0.0", GREEN_SOFT),
+        (HW / "06_wet_state.jpg", "WET state: probe wet  →  soil_moisture_pct 100.0", BLUE_SOFT),
     ]
     for index, (path, caption, colour) in enumerate(states):
         x = 0.5 + index * 6.25
@@ -529,8 +529,8 @@ def states_slide(presentation: Presentation):
         card.line.color.rgb = EDGE
         card.line.width = Pt(0.9)
         card.shadow.inherit = False
-        add_image_fit(slide, path, x + 0.25, 1.48, 5.55, 3.55)
-        add_caption(slide, x + 0.2, 5.12, 5.65, caption, 10.8)
+        add_image_fit(slide, path, x + 0.43, 1.45, 5.19, 3.89)
+        add_caption(slide, x + 0.2, 5.45, 5.65, caption, 10.8)
     add_band(slide, 0.5, 6.15, 12.3, 0.55,
              "The same probe and the same GPIO17 input: dry = 0.0  ·  wet = 100.0", LAV, 12)
     return slide

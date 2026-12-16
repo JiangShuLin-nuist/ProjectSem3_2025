@@ -56,9 +56,9 @@ These four photographs show the final hardware setup: the Raspberry Pi 5 with th
 ## Slide 6 — Dry and wet states (3:05–3:30)
 
 **English:**
-The two states are shown separately here. With the probe resting on a dry tissue, the logger prints a soil moisture value of 0.0. With the probe in the potted plant, the same command prints 100.0. The same GPIO17 input therefore flips between the two levels, confirming the threshold and wiring.
+The two states are shown separately here. In the dry state, the logger prints a soil moisture value of 0.0. In the wet state, the same command prints 100.0. The same GPIO17 input therefore flips between the two levels, confirming the threshold and wiring.
 
-**中文提示：** 这是关键页：左图是干态（纸巾 + 0.0），右图是湿态（盆栽 + 100.0）。强调“同一根 DO、同一个 GPIO17”。
+**中文提示：** 这是关键页：左图是干态（终端 0.0），右图是湿态（终端 100.0）。强调“同一根 DO、同一个 GPIO17”。
 
 ---
 
